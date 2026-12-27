@@ -1,0 +1,7 @@
+tests
+docs/*.md
+docs/img
+docs/skema.sql
+uploads
+.env
+.env.*
