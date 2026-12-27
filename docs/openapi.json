@@ -1,0 +1,2466 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API Portal Berita & Informasi Publik Daerah",
+    "version": "1.0.0",
+    "description": "Dokumentasi REST API backend Portal Berita & Informasi Publik Daerah (Final Project Pengembangan Web Services).\n\n**Cara mencoba endpoint yang butuh login:** panggil `POST /api/auth/login`, salin `access_token`, klik tombol **Authorize** di kanan atas, lalu tempel tokennya. Endpoint bertanda gembok memerlukan token; endpoint \"Admin\" juga memerlukan akun dengan role admin."
+  },
+  "servers": [
+    {
+      "url": "/api",
+      "description": "Server aktif (localhost atau Vercel)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Auth",
+      "description": "Registrasi, login, dan pengelolaan token"
+    },
+    {
+      "name": "Kategori",
+      "description": "Kategori berita"
+    },
+    {
+      "name": "Artikel",
+      "description": "Berita dan informasi publik"
+    },
+    {
+      "name": "Komentar",
+      "description": "Komentar pada artikel"
+    },
+    {
+      "name": "Pengumuman",
+      "description": "Pengumuman resmi daerah"
+    },
+    {
+      "name": "Pengguna",
+      "description": "Pengelolaan akun (khusus Admin)"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "parameters": {
+      "IdPath": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "description": "ID data"
+      },
+      "Halaman": {
+        "name": "page",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        },
+        "description": "Nomor halaman"
+      },
+      "Batas": {
+        "name": "limit",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 10
+        },
+        "description": "Jumlah data per halaman"
+      },
+      "KataKunci": {
+        "name": "q",
+        "in": "query",
+        "schema": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "description": "Kata kunci pencarian"
+      }
+    },
+    "responses": {
+      "Tidak400": {
+        "description": "Validasi gagal atau data tidak sesuai format",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Galat"
+            }
+          }
+        }
+      },
+      "Tidak401": {
+        "description": "Belum login atau token tidak valid",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Galat"
+            }
+          }
+        }
+      },
+      "Tidak403": {
+        "description": "Tidak memiliki akses (role tidak sesuai)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Galat"
+            }
+          }
+        }
+      },
+      "Tidak404": {
+        "description": "Data tidak ditemukan",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Galat"
+            }
+          }
+        }
+      },
+      "Tidak409": {
+        "description": "Konflik data (duplikat atau masih dipakai data lain)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Galat"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Meta": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "example": 1
+          },
+          "limit": {
+            "type": "integer",
+            "example": 10
+          },
+          "total": {
+            "type": "integer",
+            "example": 42
+          },
+          "totalPages": {
+            "type": "integer",
+            "example": 5
+          }
+        }
+      },
+      "Pengguna": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "nama": {
+            "type": "string",
+            "example": "Budi Santoso"
+          },
+          "email": {
+            "type": "string",
+            "example": "budi@contoh.com"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "reader"
+            ],
+            "example": "reader"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PenggunaRingkas": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "nama": {
+            "type": "string",
+            "example": "Admin Redaksi"
+          }
+        }
+      },
+      "Kategori": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "nama": {
+            "type": "string",
+            "example": "Kesehatan"
+          },
+          "slug": {
+            "type": "string",
+            "example": "kesehatan"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "KategoriRingkas": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "nama": {
+            "type": "string",
+            "example": "Kesehatan"
+          },
+          "slug": {
+            "type": "string",
+            "example": "kesehatan"
+          }
+        }
+      },
+      "Artikel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "pengguna_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "judul": {
+            "type": "string",
+            "example": "Posyandu Keliling Hadir di Sleman"
+          },
+          "slug": {
+            "type": "string",
+            "example": "posyandu-keliling-hadir-di-sleman"
+          },
+          "isi": {
+            "type": "string",
+            "description": "Isi lengkap (hanya pada detail)"
+          },
+          "ringkasan": {
+            "type": "string",
+            "description": "200 karakter pertama isi (hanya pada daftar)"
+          },
+          "url_thumbnail": {
+            "type": "string",
+            "nullable": true,
+            "example": "/uploads/3f2a.jpg"
+          },
+          "tag_lokasi": {
+            "type": "string",
+            "nullable": true,
+            "example": "Kec. Sleman"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published"
+            ],
+            "example": "published"
+          },
+          "penulis": {
+            "$ref": "#/components/schemas/PenggunaRingkas"
+          },
+          "kategori": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KategoriRingkas"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Komentar": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "artikel_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "pengguna_id": {
+            "type": "integer",
+            "example": 2
+          },
+          "isi": {
+            "type": "string",
+            "example": "Terima kasih informasinya."
+          },
+          "pengguna": {
+            "$ref": "#/components/schemas/PenggunaRingkas"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Pengumuman": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "pengguna_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "judul": {
+            "type": "string",
+            "example": "Pelayanan Kantor Kelurahan Libur"
+          },
+          "isi": {
+            "type": "string",
+            "example": "Kantor kelurahan tutup pada 25 Desember 2026."
+          },
+          "tanggal_mulai": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2026-12-20"
+          },
+          "tanggal_berakhir": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2026-12-26"
+          },
+          "penulis": {
+            "$ref": "#/components/schemas/PenggunaRingkas"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Galat": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": false
+          },
+          "message": {
+            "type": "string",
+            "example": "Validasi data gagal"
+          },
+          "errors": {
+            "type": "array",
+            "description": "Hanya ada pada galat validasi atau data unik",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/pengumuman": {
+      "get": {
+        "summary": "Daftar pengumuman (publik hanya yang sedang berlaku; Admin melihat semua)",
+        "tags": [
+          "Pengumuman"
+        ],
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/KataKunci"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "berlaku",
+                "berakhir",
+                "belum_mulai"
+              ]
+            },
+            "description": "Khusus Admin"
+          },
+          {
+            "$ref": "#/components/parameters/Halaman"
+          },
+          {
+            "$ref": "#/components/parameters/Batas"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar pengumuman, terbaru lebih dulu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Pengumuman"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Tidak400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Tidak401"
+          }
+        }
+      },
+      "post": {
+        "summary": "[Admin] Tambah pengumuman",
+        "description": "Tanggal opsional (format YYYY-MM-DD). Tanpa tanggal mulai = langsung berlaku; tanpa tanggal berakhir = tanpa batas waktu.",
+        "tags": [
+          "Pengumuman"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "judul",
+                  "isi"
+                ],
+                "properties": {
+                  "judul": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "example": "Pelayanan Kantor Kelurahan Libur"
+                  },
+                  "isi": {
+                    "type": "string",
+                    "example": "Kantor kelurahan tutup pada 25 Desember 2026."
+                  },
+                  "tanggal_mulai": {
+                    "type": "string",
+                    "format": "date",
+                    "example": "2026-12-20"
+                  },
+                  "tanggal_berakhir": {
+                    "type": "string",
+                    "format": "date",
+                    "example": "2026-12-26"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Pengumuman dibuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Pengumuman"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Tidak400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Tidak401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Tidak403"
+          }
+        }
+      }
+    },
+    "/pengumuman/{id}": {
+      "get": {
+        "summary": "Detail pengumuman (publik hanya yang sedang berlaku)",
+        "tags": [
+          "Pengumuman"
+        ],
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data pengumuman",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Pengumuman"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Tidak400"
+          },
+          "404": {
+            "$ref": "#/components/responses/Tidak404"
+          }
+        }
+      },
+      "put": {
+        "summary": "[Admin] Ubah pengumuman (field opsional; kirim null untuk menghapus tanggal)",
+        "tags": [
+          "Pengumuman"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "judul": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "isi": {
+                    "type": "string"
+                  },
+                  "tanggal_mulai": {
+                    "type": "string",
+                    "format": "date",
+                    "nullable": true
+                  },
+                  "tanggal_berakhir": {
+                    "type": "string",
+                    "format": "date",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pengumuman diubah",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Pengumuman"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Tidak400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Tidak401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Tidak403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Tidak404"
+          }
+        }
+      },
+      "delete": {
+        "summary": "[Admin] Hapus pengumuman",
+        "tags": [
+          "Pengumuman"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pengumuman dihapus"
+          },
+          "400": {
+            "$ref": "#/components/responses/Tidak400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Tidak401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Tidak403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Tidak404"
+          }
+        }
+      }
+    },
+    "/pengguna": {
+      "get": {
+        "summary": "[Admin] Daftar pengguna (cari nama/email, filter role)",
+        "tags": [
+          "Pengguna"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/KataKunci"
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "admin",
+                "reader"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Halaman"
+          },
+          {
+            "$ref": "#/components/parameters/Batas"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar pengguna (tanpa password)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Pengguna"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Tidak400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Tidak401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Tidak403"
+          }
+        }
+      },
+      "post": {
+        "summary": "[Admin] Buat akun (reader atau admin)",
+        "tags": [
+          "Pengguna"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nama",
+                  "email",
+                  "password",
+                  "role"
+                ],
+                "properties": {
+                  "nama": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "Siti Redaksi"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "siti@contoh.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 72,
+                    "example": "rahasia123"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "admin",
+                      "reader"
+                    ],
+                    "example": "admin"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Akun dibuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Pengguna"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Tidak400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Tidak401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Tidak403"
+          },
+          "409": {
+            "$ref": "#/components/responses/Tidak409"
+          }
+        }
+      }
+    },
+    "/pengguna/{id}": {
+      "get": {
+        "summary": "[Admin] Detail pengguna",
+        "tags": [
+          "Pengguna"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data pengguna",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Pengguna"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Tidak400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Tidak401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Tidak403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Tidak404"
+          }
+        }
+      },
+      "put": {
+        "summary": "[Admin] Ubah pengguna (nama, email, password, role; field opsional)",
+        "description": "Mengganti password atau role akan mencabut sesi login pengguna tersebut. Admin tidak dapat mengubah role akunnya sendiri.",
+        "tags": [
+          "Pengguna"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nama": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 72
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "admin",
+                      "reader"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pengguna diubah",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Pengguna"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Tidak400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Tidak401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Tidak403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Tidak404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Tidak409"
+          }
+        }
+      },
+      "delete": {
+        "summary": "[Admin] Hapus pengguna (ditolak jika masih menjadi penulis artikel/pengumuman)",
+        "tags": [
+          "Pengguna"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pengguna dihapus"
+          },
+          "400": {
+            "$ref": "#/components/responses/Tidak400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Tidak401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Tidak403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Tidak404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Tidak409"
+          }
+        }
+      }
+    },
+    "/komentar": {
+      "get": {
+        "summary": "[Admin] Moderasi: lihat dan cari semua komentar",
+        "tags": [
+          "Komentar"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/KataKunci"
+          },
+          {
+            "name": "artikel_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Filter berdasarkan artikel"
+          },
+          {
+            "name": "pengguna_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Filter berdasarkan penulis komentar"
+          },
+          {
+            "$ref": "#/components/parameters/Halaman"
+          },
+          {
+            "$ref": "#/components/parameters/Batas"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar komentar beserta artikelnya",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Komentar"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Tidak400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Tidak401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Tidak403"
+          }
+        }
+      }
+    },
+    "/komentar/{id}": {
+      "put": {
+        "summary": "Ubah komentar milik sendiri",
+        "tags": [
+          "Komentar"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "isi"
+                ],
+                "properties": {
+                  "isi": {
+                    "type": "string",
+                    "maxLength": 1000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Komentar diubah",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Komentar"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Tidak400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Tidak401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Tidak403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Tidak404"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Hapus komentar (pemilik komentar, atau Admin untuk moderasi)",
+        "tags": [
+          "Komentar"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Komentar dihapus"
+          },
+          "400": {
+            "$ref": "#/components/responses/Tidak400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Tidak401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Tidak403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Tidak404"
+          }
+        }
+      }
+    },
+    "/kategori": {
+      "get": {
+        "summary": "Daftar kategori (publik, bisa dicari dan dipaginasi)",
+        "tags": [
+          "Kategori"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/KataKunci"
+          },
+          {
+            "$ref": "#/components/parameters/Halaman"
+          },
+          {
+            "$ref": "#/components/parameters/Batas"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar kategori, diurutkan menurut nama",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Kategori"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Tidak400"
+          }
+        }
+      },
+      "post": {
+        "summary": "[Admin] Tambah kategori (slug dibuat otomatis dari nama)",
+        "tags": [
+          "Kategori"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nama"
+                ],
+                "properties": {
+                  "nama": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "Kesehatan"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Kategori dibuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Kategori"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Tidak400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Tidak401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Tidak403"
+          },
+          "409": {
+            "$ref": "#/components/responses/Tidak409"
+          }
+        }
+      }
+    },
+    "/kategori/{id}": {
+      "get": {
+        "summary": "Detail satu kategori (publik)",
+        "tags": [
+          "Kategori"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data kategori",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Kategori"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Tidak400"
+          },
+          "404": {
+            "$ref": "#/components/responses/Tidak404"
+          }
+        }
+      },
+      "put": {
+        "summary": "[Admin] Ubah nama kategori (slug ikut diperbarui)",
+        "tags": [
+          "Kategori"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nama"
+                ],
+                "properties": {
+                  "nama": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "Kesehatan Masyarakat"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kategori diubah",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Kategori"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Tidak400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Tidak401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Tidak403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Tidak404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Tidak409"
+          }
+        }
+      },
+      "delete": {
+        "summary": "[Admin] Hapus kategori (ditolak jika masih dipakai artikel)",
+        "tags": [
+          "Kategori"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kategori dihapus"
+          },
+          "400": {
+            "$ref": "#/components/responses/Tidak400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Tidak401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Tidak403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Tidak404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Tidak409"
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "summary": "Daftar akun baru (role otomatis reader)",
+        "tags": [
+          "Auth"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nama",
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "nama": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "Budi Santoso"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "budi@contoh.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 72,
+                    "example": "rahasia123"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Registrasi berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Pengguna"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validasi gagal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Email sudah terdaftar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "summary": "Login dan dapatkan access token serta refresh token",
+        "tags": [
+          "Auth"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "budi@contoh.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "example": "rahasia123"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "pengguna": {
+                          "$ref": "#/components/schemas/Pengguna"
+                        },
+                        "access_token": {
+                          "type": "string"
+                        },
+                        "refresh_token": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validasi gagal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Email atau password salah",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "summary": "Minta access token baru memakai refresh token (refresh token ikut diganti)",
+        "tags": [
+          "Auth"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "refresh_token"
+                ],
+                "properties": {
+                  "refresh_token": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token berhasil diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "access_token": {
+                          "type": "string"
+                        },
+                        "refresh_token": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validasi gagal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Refresh token tidak valid, kedaluwarsa, atau sudah dipakai",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "summary": "Logout (mencabut refresh token)",
+        "tags": [
+          "Auth"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Logout berhasil"
+          },
+          "401": {
+            "description": "Belum login atau token tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "summary": "Lihat profil pengguna yang sedang login",
+        "tags": [
+          "Auth"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data pengguna",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Pengguna"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login atau token tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/artikel": {
+      "get": {
+        "summary": "Daftar berita (publik hanya melihat yang published; Admin melihat semua)",
+        "description": "Mencari di judul dan isi (`q`), memfilter berdasarkan slug kategori (`kategori`) dan lokasi (`tag_lokasi`).\nAdmin yang login (kirim token) juga bisa memfilter `status`. Terbaru lebih dulu.\n",
+        "tags": [
+          "Artikel"
+        ],
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/KataKunci"
+          },
+          {
+            "name": "kategori",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Slug kategori",
+            "example": "kesehatan"
+          },
+          {
+            "name": "tag_lokasi",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Lokasi (pencarian sebagian)"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "published"
+              ]
+            },
+            "description": "Khusus Admin"
+          },
+          {
+            "$ref": "#/components/parameters/Halaman"
+          },
+          {
+            "$ref": "#/components/parameters/Batas"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar artikel (berisi `ringkasan`, bukan isi lengkap)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Artikel"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Tidak400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Tidak401"
+          }
+        }
+      },
+      "post": {
+        "summary": "[Admin] Tambah artikel (boleh sekaligus unggah thumbnail)",
+        "description": "Kirim sebagai `multipart/form-data` jika menyertakan gambar (field `thumbnail`, maks 2 MB, JPEG/PNG/WEBP),\natau `application/json` tanpa gambar. `kategori_id` wajib minimal satu dan boleh lebih (relasi M:N).\nSlug dibuat otomatis dari judul. Status awal `draft` jika tidak diisi.\n",
+        "tags": [
+          "Artikel"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "judul",
+                  "isi",
+                  "kategori_id"
+                ],
+                "properties": {
+                  "judul": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "isi": {
+                    "type": "string"
+                  },
+                  "tag_lokasi": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "published"
+                    ],
+                    "default": "draft"
+                  },
+                  "kategori_id": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "description": "Satu atau lebih ID kategori"
+                  },
+                  "thumbnail": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "judul",
+                  "isi",
+                  "kategori_id"
+                ],
+                "properties": {
+                  "judul": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "example": "Posyandu Keliling Hadir di Sleman"
+                  },
+                  "isi": {
+                    "type": "string",
+                    "example": "Pemerintah daerah meluncurkan layanan posyandu keliling..."
+                  },
+                  "tag_lokasi": {
+                    "type": "string",
+                    "example": "Kec. Sleman"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "published"
+                    ],
+                    "default": "draft"
+                  },
+                  "kategori_id": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "example": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Artikel dibuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Artikel"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Tidak400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Tidak401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Tidak403"
+          }
+        }
+      }
+    },
+    "/artikel/slug/{slug}": {
+      "get": {
+        "summary": "Detail berita berdasarkan slug (publik hanya yang published)",
+        "tags": [
+          "Artikel"
+        ],
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "posyandu-keliling-hadir-di-sleman"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Artikel lengkap",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Artikel"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Tidak404"
+          }
+        }
+      }
+    },
+    "/artikel/{id}": {
+      "get": {
+        "summary": "Detail berita berdasarkan ID (publik hanya yang published)",
+        "tags": [
+          "Artikel"
+        ],
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Artikel lengkap",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Artikel"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Tidak400"
+          },
+          "404": {
+            "$ref": "#/components/responses/Tidak404"
+          }
+        }
+      },
+      "put": {
+        "summary": "[Admin] Ubah artikel (hanya field yang dikirim yang diubah)",
+        "description": "Kirim `thumbnail` untuk mengganti gambar, atau `hapus_thumbnail=true` untuk menghapusnya.\nJika `kategori_id` dikirim, daftar kategori artikel diganti seluruhnya. Slug ikut berubah jika judul berubah.\n",
+        "tags": [
+          "Artikel"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "judul": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "isi": {
+                    "type": "string"
+                  },
+                  "tag_lokasi": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "published"
+                    ]
+                  },
+                  "kategori_id": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "hapus_thumbnail": {
+                    "type": "boolean"
+                  },
+                  "thumbnail": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "judul": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "isi": {
+                    "type": "string"
+                  },
+                  "tag_lokasi": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "published"
+                    ],
+                    "example": "published"
+                  },
+                  "kategori_id": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "hapus_thumbnail": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Artikel diubah",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Artikel"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Tidak400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Tidak401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Tidak403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Tidak404"
+          }
+        }
+      },
+      "delete": {
+        "summary": "[Admin] Hapus artikel (komentar dan thumbnail-nya ikut terhapus)",
+        "tags": [
+          "Artikel"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Artikel dihapus"
+          },
+          "400": {
+            "$ref": "#/components/responses/Tidak400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Tidak401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Tidak403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Tidak404"
+          }
+        }
+      }
+    },
+    "/artikel/{artikelId}/komentar": {
+      "get": {
+        "summary": "Daftar komentar sebuah artikel (publik, bisa dicari)",
+        "tags": [
+          "Komentar"
+        ],
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "artikelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "$ref": "#/components/parameters/KataKunci"
+          },
+          {
+            "$ref": "#/components/parameters/Halaman"
+          },
+          {
+            "$ref": "#/components/parameters/Batas"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar komentar, terbaru lebih dulu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Komentar"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Tidak400"
+          },
+          "404": {
+            "$ref": "#/components/responses/Tidak404"
+          }
+        }
+      },
+      "post": {
+        "summary": "Tambah komentar pada artikel (wajib login)",
+        "tags": [
+          "Komentar"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "artikelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "isi"
+                ],
+                "properties": {
+                  "isi": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "example": "Terima kasih informasinya."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Komentar ditambahkan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Komentar"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Tidak400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Tidak401"
+          },
+          "404": {
+            "$ref": "#/components/responses/Tidak404"
+          }
+        }
+      }
+    }
+  }
+}
