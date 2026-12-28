@@ -93,8 +93,7 @@ Ditambah autentikasi (Register, Login, Refresh Token) dan otorisasi berbasis rol
 ├── uploads/             # thumbnail (lokal)
 ├── utils/               # AppError, JWT, slug, paginasi, respon, storage
 ├── index.js             # aplikasi Express dan penjalan server lokal
-├── vercel.json          # konfigurasi Vercel
-└── .env.example         # contoh environment variable
+└── vercel.json          # konfigurasi Vercel
 ```
 
 ## Menjalankan Secara Lokal
