@@ -8,12 +8,17 @@
 
 Pada final project ini saya mengambil tema **Pelayanan Publik** untuk project **Portal Berita**. 
 
+| | |
+|---|---|
+| Repository | https://github.com/niraynda/208_PoralBerita |
+| Deploy (Vercel) | https://0208-portal-berita-pws.vercel.app |
+| Swagger UI | https://0208-portal-berita-pws.vercel.app/api-docs |
+
 **USE CASE DIAGRAM**
 ![alt text](UseCase.png)
 
 **ERD**
 ![alt text](ERD-Chen.png)
-
 
 ## Progress Pengerjaan
 
