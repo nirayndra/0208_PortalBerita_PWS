@@ -10,7 +10,7 @@ Pada final project ini saya mengambil tema **Pelayanan Publik** untuk project **
 
 | | |
 |---|---|
-| Repository | https://github.com/niraynda/208_PoralBerita |
+| Repository | https://github.com/nirayndra/0208_PortalBerita_PWS.git |
 | Deploy (Vercel) | https://0208-portal-berita-pws.vercel.app |
 | Swagger UI | https://0208-portal-berita-pws.vercel.app/api-docs |
 
