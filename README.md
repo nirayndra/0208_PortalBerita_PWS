@@ -15,7 +15,7 @@ Pada final project ini saya mengambil tema **Pelayanan Publik** untuk project **
 | Swagger UI | https://0208-portal-berita-pws.vercel.app/api-docs |
 
 **USE CASE DIAGRAM**
-![alt text](UseCase.png)
+![alt text](UseCase-1.png)
 
 **ERD**
 ![alt text](ERD-Chen.png)
